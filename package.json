@@ -1,0 +1,35 @@
+{
+  "name": "markdown-exporter",
+  "version": "0.1.0",
+  "description": "Frontend-only Markdown preview and export tool.",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "markdown",
+    "export",
+    "react",
+    "vite"
+  ],
+  "author": "Codex Local Developer",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "dompurify": "^3.4.3",
+    "html2pdf.js": "^0.14.0",
+    "markdown-it": "^14.1.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^6.0.3",
+    "vite": "^5.4.21"
+  }
+}
