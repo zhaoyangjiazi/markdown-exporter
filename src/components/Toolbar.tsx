@@ -7,6 +7,7 @@ type ToolbarProps = {
   onExportHTML: () => void;
   onExportPDF: () => void;
   onDownloadMarkdown: () => void;
+  onCopyHTML: () => void;
   isExportingPDF: boolean;
 };
 
@@ -17,6 +18,7 @@ export function Toolbar({
   onExportHTML,
   onExportPDF,
   onDownloadMarkdown,
+  onCopyHTML,
   isExportingPDF,
 }: ToolbarProps) {
   return (
@@ -37,6 +39,9 @@ export function Toolbar({
         </button>
         <button type="button" onClick={onExportPDF} disabled={isExportingPDF}>
           {isExportingPDF ? '生成中...' : '导出 PDF'}
+        </button>
+        <button type="button" onClick={onCopyHTML}>
+          复制 HTML
         </button>
         <button type="button" onClick={onDownloadMarkdown}>
           下载 Markdown

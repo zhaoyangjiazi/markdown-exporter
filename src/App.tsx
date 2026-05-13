@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EditorPanel } from './components/EditorPanel';
+import { Feedback, type FeedbackState } from './components/Feedback';
 import { PreviewPanel } from './components/PreviewPanel';
 import { Toolbar } from './components/Toolbar';
 import { defaultTemplate, getTemplateById, templates } from './data/templates';
@@ -34,35 +35,59 @@ const stack = ['React', 'Vite', 'TypeScript', 'markdown-it'];
 export default function App() {
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [templateId, setTemplateId] = useState(defaultTemplate.id);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
   const previewRef = useRef<HTMLElement | null>(null);
   const previewHTML = useMemo(() => renderSafeMarkdown(markdown), [markdown]);
   const selectedTemplate = useMemo(() => getTemplateById(templateId), [templateId]);
 
+  useEffect(() => {
+    if (!feedback) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setFeedback(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
   async function handleUpload(file: File) {
     if (!isAcceptedMarkdownFile(file.name)) {
-      setFeedback('仅支持上传 .md、.markdown 或 .txt 文件。');
+      setFeedback({ type: 'error', message: '仅支持上传 .md、.markdown 或 .txt 文件。' });
       return;
     }
 
     try {
       const text = await readTextFile(file);
       setMarkdown(text);
-      setFeedback(text.trim() ? `已导入 ${file.name}` : `已导入空文件 ${file.name}`);
+      setFeedback({
+        type: 'success',
+        message: text.trim() ? `已导入 ${file.name}` : `已导入空文件 ${file.name}`,
+      });
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : '文件读取失败，请重新选择文件。');
+      setFeedback({
+        type: 'error',
+        message: error instanceof Error ? error.message : '文件读取失败，请重新选择文件。',
+      });
     }
   }
 
   function handleExportHTML() {
     const fileName = downloadHTML(markdown, previewHTML, selectedTemplate);
-    setFeedback(`已导出 ${fileName}`);
+    setFeedback({ type: 'success', message: `已导出 ${fileName}` });
   }
 
   function handleDownloadMarkdown() {
     const fileName = downloadMarkdown(markdown);
-    setFeedback(`已下载 ${fileName}`);
+    setFeedback({ type: 'success', message: `已下载 ${fileName}` });
+  }
+
+  async function handleCopyHTML() {
+    try {
+      await navigator.clipboard.writeText(previewHTML);
+      setFeedback({ type: 'success', message: '已复制安全 HTML。' });
+    } catch {
+      setFeedback({ type: 'error', message: '复制失败，请检查浏览器剪贴板权限。' });
+    }
   }
 
   async function handleExportPDF() {
@@ -71,13 +96,13 @@ export default function App() {
     }
 
     setIsExportingPDF(true);
-    setFeedback('PDF 正在生成中...');
+    setFeedback({ type: 'info', message: 'PDF 正在生成中...' });
 
     try {
       const fileName = await exportPDF(markdown, previewRef.current);
-      setFeedback(`已导出 ${fileName}`);
+      setFeedback({ type: 'success', message: `已导出 ${fileName}` });
     } catch {
-      setFeedback('PDF 导出失败，请稍后重试。');
+      setFeedback({ type: 'error', message: 'PDF 导出失败，请稍后重试。' });
     } finally {
       setIsExportingPDF(false);
     }
@@ -93,11 +118,7 @@ export default function App() {
             纯前端 Markdown 编辑、预览与导出工具。当前已完成基础项目骨架，
             后续任务会逐步补齐完整功能。
           </p>
-          {feedback ? (
-            <div className="feedback-message" role="status">
-              {feedback}
-            </div>
-          ) : null}
+          <Feedback feedback={feedback} />
         </header>
 
         <Toolbar
@@ -107,6 +128,7 @@ export default function App() {
           onExportHTML={handleExportHTML}
           onExportPDF={handleExportPDF}
           onDownloadMarkdown={handleDownloadMarkdown}
+          onCopyHTML={handleCopyHTML}
           isExportingPDF={isExportingPDF}
         />
 
