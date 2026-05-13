@@ -3,6 +3,7 @@ import { EditorPanel } from './components/EditorPanel';
 import { PreviewPanel } from './components/PreviewPanel';
 import { Toolbar } from './components/Toolbar';
 import { defaultTemplate, getTemplateById, templates } from './data/templates';
+import { downloadHTML, downloadMarkdown } from './utils/export';
 import { isAcceptedMarkdownFile, readTextFile } from './utils/files';
 import { renderSafeMarkdown } from './utils/markdown';
 
@@ -52,6 +53,16 @@ export default function App() {
     }
   }
 
+  function handleExportHTML() {
+    const fileName = downloadHTML(markdown, previewHTML, selectedTemplate);
+    setFeedback(`已导出 ${fileName}`);
+  }
+
+  function handleDownloadMarkdown() {
+    const fileName = downloadMarkdown(markdown);
+    setFeedback(`已下载 ${fileName}`);
+  }
+
   return (
     <main className="app-shell">
       <section className="workspace">
@@ -73,6 +84,8 @@ export default function App() {
           templates={templates}
           selectedTemplateId={selectedTemplate.id}
           onTemplateChange={setTemplateId}
+          onExportHTML={handleExportHTML}
+          onDownloadMarkdown={handleDownloadMarkdown}
         />
 
         <div className="editor-grid">
