@@ -1,14 +1,36 @@
+import { useMemo, useState } from 'react';
+import { EditorPanel } from './components/EditorPanel';
+import { PreviewPanel } from './components/PreviewPanel';
+import { renderSafeMarkdown } from './utils/markdown';
+
 const initialMarkdown = `# Markdown 文档转换与模板导出工具
 
 这是一个 React + Vite + TypeScript 构建的纯前端工具。
 
-## 当前阶段
+## 支持内容
 
-- 项目骨架已初始化
-- 后续任务将加入实时预览、模板、导出和最近记录
+- 标题、列表、引用与链接
+- 表格、代码块和行内代码
+- HTML 输入会经过 DOMPurify 清洗
+
+| 能力 | 状态 |
+| --- | --- |
+| 实时预览 | 已完成 |
+| 安全清洗 | 已完成 |
+
+> 后续任务会继续加入文件上传、模板、导出和最近记录。
+
+\`\`\`ts
+const stack = ['React', 'Vite', 'TypeScript', 'markdown-it'];
+\`\`\`
+
+<script>alert('这段脚本不会执行')</script>
 `;
 
 export default function App() {
+  const [markdown, setMarkdown] = useState(initialMarkdown);
+  const previewHTML = useMemo(() => renderSafeMarkdown(markdown), [markdown]);
+
   return (
     <main className="app-shell">
       <section className="workspace">
@@ -21,19 +43,9 @@ export default function App() {
           </p>
         </header>
 
-        <div className="scaffold-grid">
-          <section className="panel">
-            <h2>Markdown 输入</h2>
-            <textarea value={initialMarkdown} readOnly aria-label="Markdown 输入预览" />
-          </section>
-
-          <section className="panel">
-            <h2>实时预览</h2>
-            <div className="preview-placeholder">
-              <h3>骨架已就绪</h3>
-              <p>下一阶段会接入 markdown-it 与 DOMPurify，生成安全的实时预览。</p>
-            </div>
-          </section>
+        <div className="editor-grid">
+          <EditorPanel value={markdown} onChange={setMarkdown} />
+          <PreviewPanel html={previewHTML} />
         </div>
       </section>
     </main>
