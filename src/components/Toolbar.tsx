@@ -5,7 +5,9 @@ type ToolbarProps = {
   selectedTemplateId: string;
   onTemplateChange: (templateId: string) => void;
   onExportHTML: () => void;
+  onExportPDF: () => void;
   onDownloadMarkdown: () => void;
+  isExportingPDF: boolean;
 };
 
 export function Toolbar({
@@ -13,7 +15,9 @@ export function Toolbar({
   selectedTemplateId,
   onTemplateChange,
   onExportHTML,
+  onExportPDF,
   onDownloadMarkdown,
+  isExportingPDF,
 }: ToolbarProps) {
   return (
     <section className="toolbar" aria-label="文档工具栏">
@@ -30,6 +34,9 @@ export function Toolbar({
       <div className="toolbar-actions">
         <button type="button" onClick={onExportHTML}>
           导出 HTML
+        </button>
+        <button type="button" onClick={onExportPDF} disabled={isExportingPDF}>
+          {isExportingPDF ? '生成中...' : '导出 PDF'}
         </button>
         <button type="button" onClick={onDownloadMarkdown}>
           下载 Markdown

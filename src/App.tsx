@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { EditorPanel } from './components/EditorPanel';
 import { PreviewPanel } from './components/PreviewPanel';
 import { Toolbar } from './components/Toolbar';
 import { defaultTemplate, getTemplateById, templates } from './data/templates';
-import { downloadHTML, downloadMarkdown } from './utils/export';
+import { downloadHTML, downloadMarkdown, exportPDF } from './utils/export';
 import { isAcceptedMarkdownFile, readTextFile } from './utils/files';
 import { renderSafeMarkdown } from './utils/markdown';
 
@@ -35,6 +35,8 @@ export default function App() {
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [templateId, setTemplateId] = useState(defaultTemplate.id);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const previewRef = useRef<HTMLElement | null>(null);
   const previewHTML = useMemo(() => renderSafeMarkdown(markdown), [markdown]);
   const selectedTemplate = useMemo(() => getTemplateById(templateId), [templateId]);
 
@@ -63,6 +65,24 @@ export default function App() {
     setFeedback(`已下载 ${fileName}`);
   }
 
+  async function handleExportPDF() {
+    if (!previewRef.current || isExportingPDF) {
+      return;
+    }
+
+    setIsExportingPDF(true);
+    setFeedback('PDF 正在生成中...');
+
+    try {
+      const fileName = await exportPDF(markdown, previewRef.current);
+      setFeedback(`已导出 ${fileName}`);
+    } catch {
+      setFeedback('PDF 导出失败，请稍后重试。');
+    } finally {
+      setIsExportingPDF(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <section className="workspace">
@@ -85,7 +105,9 @@ export default function App() {
           selectedTemplateId={selectedTemplate.id}
           onTemplateChange={setTemplateId}
           onExportHTML={handleExportHTML}
+          onExportPDF={handleExportPDF}
           onDownloadMarkdown={handleDownloadMarkdown}
+          isExportingPDF={isExportingPDF}
         />
 
         <div className="editor-grid">
@@ -94,6 +116,7 @@ export default function App() {
             html={previewHTML}
             templateClassName={selectedTemplate.className}
             templateName={selectedTemplate.name}
+            previewRef={previewRef}
           />
         </div>
       </section>
