@@ -136,6 +136,52 @@ h1 {
   font-size: 0.95rem;
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 1px solid #d7dee9;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 6%);
+}
+
+.template-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.template-control select {
+  min-height: 38px;
+  min-width: 220px;
+  padding: 0 34px 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #111827;
+  background: #ffffff;
+}
+
+.template-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  color: #475569;
+  background: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .section-kicker {
   margin: 0 0 4px;
   color: #64748b;
@@ -247,6 +293,57 @@ h1 {
   font-size: 0.95rem;
 }
 
+.markdown-preview.template-technical {
+  border-top: 4px solid #2563eb;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.markdown-preview.template-technical h1,
+.markdown-preview.template-technical h2 {
+  color: #0f172a;
+}
+
+.markdown-preview.template-proposal {
+  border-top: 4px solid #f97316;
+  background: #fffaf5;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.markdown-preview.template-proposal h1 {
+  border-bottom-color: #fed7aa;
+  color: #7c2d12;
+}
+
+.markdown-preview.template-proposal h2,
+.markdown-preview.template-proposal h3 {
+  color: #9a3412;
+}
+
+.markdown-preview.template-resume {
+  border-top: 4px solid #0f766e;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+}
+
+.markdown-preview.template-resume h1 {
+  text-align: center;
+}
+
+.markdown-preview.template-resume h2 {
+  padding-bottom: 6px;
+  border-bottom: 2px solid #111827;
+  font-size: 1.2rem;
+}
+
+.markdown-preview.template-minimal {
+  border-top: 4px solid #94a3b8;
+  color: #222222;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.markdown-preview.template-minimal h1 {
+  border-bottom: 0;
+}
+
 .markdown-preview th,
 .markdown-preview td {
   padding: 10px 12px;
@@ -266,6 +363,17 @@ h1 {
 
   .editor-grid {
     grid-template-columns: 1fr;
+  }
+
+  .toolbar,
+  .template-control {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .template-control select {
+    width: 100%;
+    min-width: 0;
   }
 
   .panel {

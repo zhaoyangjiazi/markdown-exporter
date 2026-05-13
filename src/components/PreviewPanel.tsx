@@ -1,8 +1,10 @@
 type PreviewPanelProps = {
   html: string;
+  templateClassName: string;
+  templateName: string;
 };
 
-export function PreviewPanel({ html }: PreviewPanelProps) {
+export function PreviewPanel({ html, templateClassName, templateName }: PreviewPanelProps) {
   return (
     <section className="panel preview-panel" aria-labelledby="preview-title">
       <div className="panel-heading">
@@ -10,10 +12,11 @@ export function PreviewPanel({ html }: PreviewPanelProps) {
           <p className="section-kicker">Preview</p>
           <h2 id="preview-title">实时预览</h2>
         </div>
+        <span className="template-badge">{templateName}</span>
       </div>
 
       <article
-        className="markdown-preview"
+        className={`markdown-preview ${templateClassName}`}
         aria-label="Markdown 实时预览"
         dangerouslySetInnerHTML={{ __html: html }}
       />

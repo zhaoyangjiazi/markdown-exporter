@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { EditorPanel } from './components/EditorPanel';
 import { PreviewPanel } from './components/PreviewPanel';
+import { Toolbar } from './components/Toolbar';
+import { defaultTemplate, getTemplateById, templates } from './data/templates';
 import { isAcceptedMarkdownFile, readTextFile } from './utils/files';
 import { renderSafeMarkdown } from './utils/markdown';
 
@@ -30,8 +32,10 @@ const stack = ['React', 'Vite', 'TypeScript', 'markdown-it'];
 
 export default function App() {
   const [markdown, setMarkdown] = useState(initialMarkdown);
+  const [templateId, setTemplateId] = useState(defaultTemplate.id);
   const [feedback, setFeedback] = useState<string | null>(null);
   const previewHTML = useMemo(() => renderSafeMarkdown(markdown), [markdown]);
+  const selectedTemplate = useMemo(() => getTemplateById(templateId), [templateId]);
 
   async function handleUpload(file: File) {
     if (!isAcceptedMarkdownFile(file.name)) {
@@ -65,9 +69,19 @@ export default function App() {
           ) : null}
         </header>
 
+        <Toolbar
+          templates={templates}
+          selectedTemplateId={selectedTemplate.id}
+          onTemplateChange={setTemplateId}
+        />
+
         <div className="editor-grid">
           <EditorPanel value={markdown} onChange={setMarkdown} onUpload={handleUpload} />
-          <PreviewPanel html={previewHTML} />
+          <PreviewPanel
+            html={previewHTML}
+            templateClassName={selectedTemplate.className}
+            templateName={selectedTemplate.name}
+          />
         </div>
       </section>
     </main>
