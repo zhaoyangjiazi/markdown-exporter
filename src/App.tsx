@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { EditorPanel } from './components/EditorPanel';
 import { PreviewPanel } from './components/PreviewPanel';
+import { isAcceptedMarkdownFile, readTextFile } from './utils/files';
 import { renderSafeMarkdown } from './utils/markdown';
 
 const initialMarkdown = `# Markdown 文档转换与模板导出工具
@@ -29,7 +30,23 @@ const stack = ['React', 'Vite', 'TypeScript', 'markdown-it'];
 
 export default function App() {
   const [markdown, setMarkdown] = useState(initialMarkdown);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const previewHTML = useMemo(() => renderSafeMarkdown(markdown), [markdown]);
+
+  async function handleUpload(file: File) {
+    if (!isAcceptedMarkdownFile(file.name)) {
+      setFeedback('仅支持上传 .md、.markdown 或 .txt 文件。');
+      return;
+    }
+
+    try {
+      const text = await readTextFile(file);
+      setMarkdown(text);
+      setFeedback(text.trim() ? `已导入 ${file.name}` : `已导入空文件 ${file.name}`);
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : '文件读取失败，请重新选择文件。');
+    }
+  }
 
   return (
     <main className="app-shell">
@@ -41,10 +58,15 @@ export default function App() {
             纯前端 Markdown 编辑、预览与导出工具。当前已完成基础项目骨架，
             后续任务会逐步补齐完整功能。
           </p>
+          {feedback ? (
+            <div className="feedback-message" role="status">
+              {feedback}
+            </div>
+          ) : null}
         </header>
 
         <div className="editor-grid">
-          <EditorPanel value={markdown} onChange={setMarkdown} />
+          <EditorPanel value={markdown} onChange={setMarkdown} onUpload={handleUpload} />
           <PreviewPanel html={previewHTML} />
         </div>
       </section>
