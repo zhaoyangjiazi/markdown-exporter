@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EditorPanel } from './components/EditorPanel';
 import { Feedback, type FeedbackState } from './components/Feedback';
+import { HistoryPanel } from './components/HistoryPanel';
 import { PreviewPanel } from './components/PreviewPanel';
 import { Toolbar } from './components/Toolbar';
 import { defaultTemplate, getTemplateById, templates } from './data/templates';
 import { downloadHTML, downloadMarkdown, exportPDF } from './utils/export';
 import { isAcceptedMarkdownFile, readTextFile } from './utils/files';
+import {
+  createDraft,
+  loadCurrentDraft,
+  loadHistory,
+  saveCurrentDraft,
+  saveHistory,
+  upsertHistoryItem,
+} from './utils/history';
 import { renderSafeMarkdown } from './utils/markdown';
+import type { DocumentDraft } from './types';
 
 const initialMarkdown = `# Markdown 文档转换与模板导出工具
 
@@ -33,8 +43,10 @@ const stack = ['React', 'Vite', 'TypeScript', 'markdown-it'];
 `;
 
 export default function App() {
-  const [markdown, setMarkdown] = useState(initialMarkdown);
-  const [templateId, setTemplateId] = useState(defaultTemplate.id);
+  const restoredDraft = loadCurrentDraft();
+  const [markdown, setMarkdown] = useState(restoredDraft?.content ?? initialMarkdown);
+  const [templateId, setTemplateId] = useState(restoredDraft?.templateId ?? defaultTemplate.id);
+  const [history, setHistory] = useState<DocumentDraft[]>(() => loadHistory());
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
   const previewRef = useRef<HTMLElement | null>(null);
@@ -49,6 +61,24 @@ export default function App() {
     const timer = window.setTimeout(() => setFeedback(null), 3200);
     return () => window.clearTimeout(timer);
   }, [feedback]);
+
+  useEffect(() => {
+    saveCurrentDraft(markdown, templateId);
+
+    if (!markdown.trim()) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setHistory((items) => {
+        const nextItems = upsertHistoryItem(items, createDraft(markdown, templateId));
+        saveHistory(nextItems);
+        return nextItems;
+      });
+    }, 900);
+
+    return () => window.clearTimeout(timer);
+  }, [markdown, templateId]);
 
   async function handleUpload(file: File) {
     if (!isAcceptedMarkdownFile(file.name)) {
@@ -108,6 +138,12 @@ export default function App() {
     }
   }
 
+  function handleRestoreDraft(draft: DocumentDraft) {
+    setMarkdown(draft.content);
+    setTemplateId(draft.templateId);
+    setFeedback({ type: 'success', message: `已恢复 ${draft.title}` });
+  }
+
   return (
     <main className="app-shell">
       <section className="workspace">
@@ -141,6 +177,8 @@ export default function App() {
             previewRef={previewRef}
           />
         </div>
+
+        <HistoryPanel items={history} onRestore={handleRestoreDraft} />
       </section>
     </main>
   );

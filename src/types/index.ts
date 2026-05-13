@@ -10,3 +10,11 @@ export type DocumentTemplate = {
   className: string;
   css: string;
 };
+
+export type DocumentDraft = {
+  id: string;
+  title: string;
+  content: string;
+  templateId: string;
+  updatedAt: string;
+};
