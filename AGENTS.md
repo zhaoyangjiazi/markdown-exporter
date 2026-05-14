@@ -2,11 +2,10 @@
 
 ## Project Rules
 
-This repository is the Markdown document conversion and template export tool described by `docs/project1_markdown_export_plan.pdf`.
+This repository is the Markdown document conversion and template export tool planned from the original PDF and preserved in `docs/PDF_READING_NOTES.md`.
 
 All future development must follow these source documents:
 
-- `docs/project1_markdown_export_plan.pdf`
 - `docs/PDF_READING_NOTES.md`
 - `docs/PROJECT_SPEC.md`
 - `docs/TASKS.md`

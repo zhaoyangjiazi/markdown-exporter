@@ -68,8 +68,7 @@ Desktop layout should place editor and preview side by side. Mobile layout shoul
 │   ├── DEMO_GUIDE.md
 │   ├── PDF_READING_NOTES.md
 │   ├── PROJECT_SPEC.md
-│   ├── TASKS.md
-│   └── project1_markdown_export_plan.pdf
+│   └── TASKS.md
 ├── index.html
 ├── package.json
 ├── src/

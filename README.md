@@ -2,7 +2,7 @@
 
 一个纯前端 Markdown 文档工具，支持 Markdown 输入、文件上传、实时预览、模板切换、HTML/PDF 导出、Markdown 下载、复制 HTML 和最近编辑记录。
 
-项目根据 `docs/project1_markdown_export_plan.pdf` 提取规划后实现，定位是可本地运行、无需登录、无需后端的前端工具站。
+项目根据原始规划 PDF 提取后的 `docs/PDF_READING_NOTES.md` 和 `docs/PROJECT_SPEC.md` 实现，定位是可本地运行、无需登录、无需后端的前端工具站。
 
 ## 功能特性
 
@@ -71,8 +71,7 @@ npm run test
 │   ├── DEMO_GUIDE.md
 │   ├── PDF_READING_NOTES.md
 │   ├── PROJECT_SPEC.md
-│   ├── TASKS.md
-│   └── project1_markdown_export_plan.pdf
+│   └── TASKS.md
 ├── src/
 │   ├── App.tsx
 │   ├── components/

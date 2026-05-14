@@ -1,6 +1,6 @@
 # PDF Reading Notes
 
-Source PDF: `docs/project1_markdown_export_plan.pdf`
+Source PDF: original project planning PDF. Its extracted content is preserved in this note, and the original PDF file is not required for running or reviewing the project.
 
 The PDF was extracted before planning. It describes a frontend-only Markdown document conversion and template export tool focused on file handling, live preview, safe rendering, export capability, and product completeness.
 
